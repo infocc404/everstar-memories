@@ -199,7 +199,7 @@ export default function App() {
     setBusy(true); setError('');
     try {
       const timezoneOffsetMinutes = new Date(form.unlock + 'T00:00:00').getTimezoneOffset();
-      const result = await createMemory({ title: form.title, body: form.body, date: form.date, unlockDate: form.unlock, reminderMonth: Number(form.reminderMonth), reminderDay: Number(form.reminderDay), timezoneOffsetMinutes, mood: form.mood, color: form.color });
+      const result = await createMemory({ title: form.title, body: form.body, date: form.date, unlockDate: form.unlock, reminderMonth: Number(form.reminderMonth), reminderDay: Number(form.reminderDay), reminderTimeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, timezoneOffsetMinutes, mood: form.mood, color: form.color });
       const id = result.memory.id;
       let uploadFailures = 0;
       for (const file of form.files) {
