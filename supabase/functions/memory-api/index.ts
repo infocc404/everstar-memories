@@ -91,7 +91,7 @@ Deno.serve(async (req: Request) => {
 
     if (resource === "memories" && req.method === "GET" && !id) {
       const { data, error } = await admin.from("memories")
-        .select("id,title,memory_date,mood,color,unlock_at,annual_reminder_month,annual_reminder_day,created_at")
+        .select("id,title,memory_date,mood,color,unlock_at,annual_reminder_month,annual_reminder_day,annual_reminder_timezone,created_at")
         .eq("user_id", user.id).order("created_at", { ascending: false });
       if (error) throw error;
       const now = Date.now();
@@ -113,6 +113,9 @@ Deno.serve(async (req: Request) => {
       const memoryDate = typeof body.memoryDate === "string" ? body.memoryDate : "";
       const mood = typeof body.mood === "string" ? body.mood : "Hopeful";
       const color = typeof body.color === "string" ? body.color : "#e6bd79";
+      const reminderTimeZone = typeof body.annualReminderTimeZone === "string" ? body.annualReminderTimeZone : "UTC";
+      let validReminderTimeZone = true;
+      try { new Intl.DateTimeFormat("en-US", { timeZone: reminderTimeZone }); } catch { validReminderTimeZone = false; }
       const reminderMonth = body.annualReminderMonth == null ? null : Number(body.annualReminderMonth);
       const reminderDay = body.annualReminderDay == null ? null : Number(body.annualReminderDay);
       const parsedMemoryDate = new Date(`${memoryDate}T00:00:00.000Z`);
@@ -122,7 +125,7 @@ Deno.serve(async (req: Request) => {
           mood.length < 1 || mood.length > 32 || !/^#[0-9a-fA-F]{6}$/.test(color) ||
           ((reminderMonth === null) !== (reminderDay === null)) ||
           (reminderMonth !== null && (!Number.isInteger(reminderMonth) || reminderMonth < 1 || reminderMonth > 12)) ||
-          (reminderDay !== null && (!Number.isInteger(reminderDay) || reminderDay < 1 || reminderDay > new Date(Date.UTC(2024, reminderMonth, 0)).getUTCDate()))) {
+          (reminderDay !== null && (!Number.isInteger(reminderDay) || reminderDay < 1 || reminderDay > new Date(Date.UTC(2024, reminderMonth, 0)).getUTCDate())) || !validReminderTimeZone) {
         return json({ error: "Invalid memory details. Check the title, content, date, mood and colour." }, 400, origin);
       }
       let unlockDate: string | null = null;
@@ -140,8 +143,8 @@ Deno.serve(async (req: Request) => {
       const encrypted = await encryptContent(content, user.id, memoryId);
       const { data, error } = await admin.from("memories").insert({
         id: memoryId, user_id: user.id, title, encrypted_content: encrypted, unlock_at: unlockDate,
-        memory_date: memoryDate, mood, color, annual_reminder_month: reminderMonth, annual_reminder_day: reminderDay,
-      }).select("id,title,memory_date,mood,color,unlock_at,annual_reminder_month,annual_reminder_day,created_at").single();
+        memory_date: memoryDate, mood, color, annual_reminder_month: reminderMonth, annual_reminder_day: reminderDay, annual_reminder_timezone: reminderTimeZone,
+      }).select("id,title,memory_date,mood,color,unlock_at,annual_reminder_month,annual_reminder_day,annual_reminder_timezone,created_at").single();
       if (error) throw error;
       return json({ memory: data }, 201, origin);
     }
