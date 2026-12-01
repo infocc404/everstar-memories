@@ -22,6 +22,11 @@ jobs:
           node-version: 22
       - name: Install project dependencies
         run: npm install
+      - name: Build web assets for Capacitor
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://cehddtgitnrquvsaoztx.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_tVfbdlmzdzhgGZfAxEe7DA_fMN1_-pl' }}
       - name: Generate Android project
         run: npx cap add android
       - name: Synchronize Capacitor project
