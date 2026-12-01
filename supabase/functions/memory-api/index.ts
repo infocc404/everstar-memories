@@ -148,7 +148,7 @@ Deno.serve(async (req: Request) => {
 
     if (resource === "memories" && req.method === "GET" && id) {
       const { data: memory, error } = await admin.from("memories")
-        .select("id,user_id,title,encrypted_content,memory_date,mood,color,unlock_at,created_at")
+        .select("id,user_id,title,encrypted_content,memory_date,mood,color,unlock_at,annual_reminder_month,annual_reminder_day,created_at")
         .eq("id", id).eq("user_id", user.id).maybeSingle();
       if (error) throw error;
       if (!memory) return json({ error: "Memory not found" }, 404, origin);
