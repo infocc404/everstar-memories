@@ -38,6 +38,8 @@ jobs:
           java-version: '21'
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          tools: platform-tools
       - name: Install Android build platform
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - name: Build installable debug APK
@@ -66,7 +68,7 @@ jobs:
       - name: Install project dependencies
         run: npm install
       - name: Build Windows installer
-        run: npm run desktop:build
+        run: npx electron-builder --win nsis --publish never
       - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
