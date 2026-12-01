@@ -39,7 +39,7 @@ export async function createMemory(memory) {
   const unlockAt = memory.unlockDate || null;
   const data = await invoke('memory-api/memories', {
     method: 'POST',
-    body: { title: memory.title, content: memory.body, memoryDate: memory.date, mood: memory.mood, color: memory.color, unlockAt, annualReminderMonth: memory.reminderMonth, annualReminderDay: memory.reminderDay },
+    body: { title: memory.title, content: memory.body, memoryDate: memory.date, mood: memory.mood, color: memory.color, unlockAt, annualReminderMonth: memory.reminderMonth, annualReminderDay: memory.reminderDay, annualReminderTimeZone: memory.reminderTimeZone },
   });
   return { memory: normalizeMemory(data.memory) };
 }
