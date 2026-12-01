@@ -1,0 +1,59 @@
+name: Build EVERSTAR download package
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Build production app
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://cehddtgitnrquvsaoztx.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_tVfbdlmzdzhgGZfAxEe7DA_fMN1_-pl' }}
+      - name: Add download instructions
+        run: |
+          cat > dist/START-HERE.txt <<'EOF'
+          EVERSTAR MEMORIES — DOWNLOAD PACKAGE
+
+          This is the ready-to-host website build.
+          It connects to the EVERSTAR online service. Internet access is required
+          for accounts, syncing, encrypted memories, time capsules and notifications.
+
+          QUICK LOCAL PREVIEW
+          1. Install Python 3.
+          2. Open a terminal in this folder.
+          3. Run: python -m http.server 8080
+          4. Open: http://localhost:8080
+
+          HOSTING
+          Upload the contents of this folder to any static web host using HTTPS.
+          Do not upload private keys, service-role keys, database passwords,
+          ENCRYPTION_KEY, or backup encryption keys.
+
+          Notifications require HTTPS (localhost is also supported by modern browsers).
+          EOF
+      - name: Create ZIP package
+        run: |
+          cd dist
+          zip -r ../EVERSTAR-Memories-Download.zip .
+      - name: Upload download package
+        uses: actions/upload-artifact@v4
+        with:
+          name: EVERSTAR-Memories-Download
+          path: EVERSTAR-Memories-Download.zip
+          retention-days: 90
