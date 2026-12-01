@@ -23,6 +23,8 @@ function normalizeMemory(row) {
     body: row.content ?? '',
     mood: row.mood ?? 'Hopeful',
     color: row.color ?? '#e6bd79',
+    annualReminderMonth: row.annual_reminder_month ?? row.annualReminderMonth ?? null,
+    annualReminderDay: row.annual_reminder_day ?? row.annualReminderDay ?? null,
   };
 }
 
@@ -37,7 +39,7 @@ export async function createMemory(memory) {
   const unlockAt = memory.unlockDate || null;
   const data = await invoke('memory-api/memories', {
     method: 'POST',
-    body: { title: memory.title, content: memory.body, memoryDate: memory.date, mood: memory.mood, color: memory.color, unlockAt },
+    body: { title: memory.title, content: memory.body, memoryDate: memory.date, mood: memory.mood, color: memory.color, unlockAt, annualReminderMonth: memory.reminderMonth, annualReminderDay: memory.reminderDay },
   });
   return { memory: normalizeMemory(data.memory) };
 }
