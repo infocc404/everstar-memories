@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "EVERSTAR — Memories Beyond Time",
+  "short_name": "EVERSTAR",
+  "description": "A universe where your memories never fade.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080b18",
+  "theme_color": "#080b18",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
