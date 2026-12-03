@@ -50,9 +50,14 @@ function I18n({ lang, children }) {
 }
 
 const tx = (value) => localStorage.getItem('everstar.language') === 'ar' ? (AR_TRANSLATIONS[value] || value) : value;
+
+// Resolve redirects against the deployed project directory, not the GitHub Pages domain root.
+function getAuthRedirectUrl() {
+  return new URL(import.meta.env.BASE_URL, window.location.href).toString();
+}
 function LanguageSwitch({lang,setLang}) { return <button className="language-switch" type="button" onClick={()=>setLang(lang==='en'?'ar':'en')}>{lang==='en'?'عربي':'English'}</button>; }
 const GalaxyBackground = React.memo(function GalaxyBackground() {
- const stars=Array.from({length:38},(_,i)=>({left:((i*37+11)%96)+'%',top:((i*61+7)%94)+'%',delay:-((i%9)*.7)+'s',duration:(5+i%6)+'s',size:(2+i%3)+'px'}));
+ const stars=Array.from({length:24},(_,i)=>({left:((i*37+11)%96)+'%',top:((i*61+7)%94)+'%',delay:-((i%9)*.7)+'s',duration:(5+i%6)+'s',size:(2+i%3)+'px'}));
  return <div className="galaxy-field" aria-hidden="true"><div className="galaxy-haze"/><div className="galaxy-ring ring-one"><i/></div><div className="galaxy-ring ring-two"><i/></div><div className="galaxy-ring ring-three"><i/></div>{stars.map((star,i)=><span key={i} className="drifting-star" style={{left:star.left,top:star.top,animationDelay:star.delay,animationDuration:star.duration,width:star.size,height:star.size}}/>)}</div>;
 });
 
@@ -174,11 +179,14 @@ export default function App() {
     if (!session) return;
     setError('');
     try {
-      const result = await listMemories();
-      setMemories(result.memories || []);
-      const { data, error: noticeError } = await supabase.from('notifications').select('id,title,body,created_at,read_at').order('created_at', { ascending: false }).limit(20);
-      if (noticeError) throw noticeError;
-      setNotifications(data || []);
+      // Load independent data in parallel so the app becomes interactive sooner.
+      const [memoryResult, notificationResult] = await Promise.all([
+        listMemories(),
+        supabase.from('notifications').select('id,title,body,created_at,read_at').order('created_at', { ascending: false }).limit(20),
+      ]);
+      if (notificationResult.error) throw notificationResult.error;
+      setMemories(memoryResult.memories || []);
+      setNotifications(notificationResult.data || []);
     } catch (e) {
       setError(e.message || 'Could not load your universe.');
     }
@@ -375,13 +383,13 @@ function AuthPanel({ mode, setMode, onDone, lang, setLang }) {
         if (password.length < 8) throw new Error('Choose a password with at least 8 characters.');
         if (password !== confirm) throw new Error('The passwords do not match.');
         await assertPasswordNotBreached(password);
-        const redirectUrl = new URL(import.meta.env.BASE_URL, window.location.origin).toString();
+        const redirectUrl = getAuthRedirectUrl();
         const { data, error: e } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: redirectUrl } });
         if (e) throw e;
         if (data.session) setMessage('Your account is ready. Welcome to EVERSTAR.');
         else setMessage('Check your email and confirm your address to finish creating your account.');
       } else if (mode === 'forgot') {
-        const { error: e } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: new URL(import.meta.env.BASE_URL, window.location.origin).toString() });
+        const { error: e } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: getAuthRedirectUrl() });
         if (e) throw e;
         setMessage('If an account exists for that email, a password reset link has been sent.');
       } else if (mode === 'update') {
