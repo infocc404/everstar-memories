@@ -4,6 +4,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#080b18" />
+    <script>
+      // If EVERSTAR is opened from the GitHub account root by an old bookmark,
+      // move to the project URL before loading the application.
+      (function () {
+        var isGithubRoot = location.hostname === 'infocc404.github.io' &&
+          (location.pathname === '/' || location.pathname === '/index.html');
+        if (isGithubRoot) {
+          var target = new URL('/everstar-memories/', location.origin);
+          target.search = location.search;
+          target.hash = location.hash;
+          location.replace(target.href);
+        }
+      })();
+    </script>
     <meta name="description" content="EVERSTAR — a universe where your memories never fade." />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
