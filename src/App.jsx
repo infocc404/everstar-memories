@@ -51,9 +51,10 @@ function I18n({ lang, children }) {
 
 const tx = (value) => localStorage.getItem('everstar.language') === 'ar' ? (AR_TRANSLATIONS[value] || value) : value;
 
-// Resolve redirects against the deployed project directory, not the GitHub Pages domain root.
+// Always return authentication emails to the actual EVERSTAR project URL.
+const EVERSTAR_AUTH_REDIRECT = 'https://infocc404.github.io/everstar-memories/';
 function getAuthRedirectUrl() {
-  return new URL(import.meta.env.BASE_URL, window.location.href).toString();
+  return EVERSTAR_AUTH_REDIRECT;
 }
 function LanguageSwitch({lang,setLang}) { return <button className="language-switch" type="button" onClick={()=>setLang(lang==='en'?'ar':'en')}>{lang==='en'?'عربي':'English'}</button>; }
 const GalaxyBackground = React.memo(function GalaxyBackground() {
