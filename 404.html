@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Opening EVERSTAR…</title>
+  <script>
+    // GitHub Pages serves this file for unknown paths, including older recovery links
+    // that incorrectly pointed at the account root. Keep Supabase query/hash data.
+    (function () {
+      var appBase = '/everstar-memories/';
+      var target = new URL(appBase, window.location.origin);
+      target.search = window.location.search;
+      target.hash = window.location.hash;
+      window.location.replace(target.href);
+    })();
+  </script>
+</head>
+<body>
+  <p>Opening EVERSTAR…</p>
+  <noscript>Please enable JavaScript and open <a href="/everstar-memories/">EVERSTAR</a>.</noscript>
+</body>
+</html>
