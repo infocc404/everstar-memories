@@ -1,9 +1,0 @@
-{
-  "appId": "com.everstar.memories",
-  "appName": "EVERSTAR",
-  "webDir": "dist",
-  "server": {
-    "url": "https://infocc404.github.io/everstar-memories/",
-    "cleartext": false
-  }
-}

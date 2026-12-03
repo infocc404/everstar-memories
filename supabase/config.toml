@@ -1,5 +1,0 @@
-[functions.memory-api]
-verify_jwt = false
-
-[functions.media-api]
-verify_jwt = false
